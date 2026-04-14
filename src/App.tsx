@@ -4,6 +4,7 @@ import { onAuthStateChanged, signInWithPopup, GoogleAuthProvider, signOut, User 
 import { collection, onSnapshot, query, orderBy, doc, updateDoc, increment, Timestamp } from 'firebase/firestore';
 import { Customer, Loan, Transaction, CustomerWithLoans } from './types';
 import { calculateAccruedInterest } from './lib/loanUtils';
+import { isFirebaseConfigValid } from './lib/firebase';
 import { Dashboard } from './components/Dashboard';
 import { CustomerList } from './components/CustomerList';
 import { CustomerDetail } from './components/CustomerDetail';
@@ -59,6 +60,34 @@ export default function App() {
 
   const login = () => signInWithPopup(auth, new GoogleAuthProvider());
   const logout = () => signOut(auth);
+
+  if (!isFirebaseConfigValid) {
+    return (
+      <div className="flex flex-col items-center justify-center min-h-screen bg-stone-50 p-6 text-center">
+        <div className="max-w-md w-full bg-white p-10 rounded-[3rem] shadow-2xl shadow-stone-200 border border-stone-100">
+          <div className="w-20 h-20 bg-amber-100 rounded-3xl flex items-center justify-center mx-auto mb-8">
+            <PlusCircle className="text-amber-600 w-10 h-10 rotate-45" />
+          </div>
+          <h1 className="text-3xl font-black text-stone-900 mb-4">Configuration Required</h1>
+          <p className="text-stone-500 mb-8 leading-relaxed">
+            Your application is live, but it's not connected to your database yet. 
+            Please add your <b>Firebase Environment Variables</b> in the Vercel dashboard.
+          </p>
+          <div className="bg-stone-50 p-4 rounded-2xl text-left text-xs font-mono text-stone-600 mb-8 overflow-auto">
+            VITE_FIREBASE_API_KEY<br/>
+            VITE_FIREBASE_PROJECT_ID<br/>
+            ... and others
+          </div>
+          <Button 
+            onClick={() => window.location.reload()} 
+            className="w-full h-14 rounded-2xl bg-stone-900 text-white font-bold"
+          >
+            I've added them, Refresh
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   if (loading) {
     return (

@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase/app';
+import { initializeApp, getApp, getApps } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
 import firebaseConfigJSON from '../../firebase-applet-config.json';
@@ -15,8 +15,21 @@ const firebaseConfig = {
 
 const firestoreDatabaseId = import.meta.env.VITE_FIRESTORE_DATABASE_ID || firebaseConfigJSON.firestoreDatabaseId;
 
-const app = initializeApp(firebaseConfig);
-export const db = getFirestore(app, firestoreDatabaseId);
+// Check if config is valid (not placeholders)
+export const isFirebaseConfigValid = 
+  firebaseConfig.apiKey && 
+  !firebaseConfig.apiKey.includes('TODO') &&
+  firebaseConfig.projectId &&
+  !firebaseConfig.projectId.includes('TODO');
+
+let app;
+if (!getApps().length) {
+  app = initializeApp(firebaseConfig);
+} else {
+  app = getApp();
+}
+
+export const db = getFirestore(app, firestoreDatabaseId || '(default)');
 export const auth = getAuth(app);
 
 export enum OperationType {

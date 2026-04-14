@@ -3,10 +3,14 @@ import { CustomerWithLoans, Loan, Transaction } from "../types";
 import { formatCurrency } from "../lib/loanUtils";
 
 // Support both process.env (AI Studio) and import.meta.env (Vercel/Vite)
-const apiKey = import.meta.env.VITE_GEMINI_API_KEY || process.env.GEMINI_API_KEY;
-const ai = new GoogleGenAI({ apiKey: apiKey! });
+const apiKey = import.meta.env.VITE_GEMINI_API_KEY || (typeof process !== 'undefined' ? process.env.GEMINI_API_KEY : null);
 
 export async function getLedgerInsights(customers: CustomerWithLoans[], loans: Loan[], transactions: Transaction[]) {
+  if (!apiKey || apiKey.includes('TODO')) {
+    return "AI Insights are currently disabled. Please configure your Gemini API Key. 🔑";
+  }
+
+  const ai = new GoogleGenAI({ apiKey });
   const activeLoans = loans.filter(l => l.status === 'active');
   const totalPrincipal = activeLoans.reduce((sum, l) => sum + l.currentPrincipal, 0);
   
