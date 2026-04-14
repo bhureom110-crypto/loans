@@ -1,0 +1,6 @@
+{
+  "name": "Loan Ledger",
+  "description": "A simple and secure loan tracking app designed for easy management of principal, interest, and partial payments.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}

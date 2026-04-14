@@ -1,0 +1,93 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: customers
+    // Fields:
+    //   - name: string (required, 1-100 chars)
+    //   - phone: string (required, 10-15 chars)
+    //   - address: string (optional, 0-200 chars)
+    //   - createdAt: timestamp (required)
+    //
+    // Collection: loans
+    // Fields:
+    //   - customerId: string (required)
+    //   - principalAmount: number (required, > 0)
+    //   - currentPrincipal: number (required, >= 0)
+    //   - interestRate: number (required, > 0)
+    //   - startDate: timestamp (required)
+    //   - status: string (required, ['active', 'closed'])
+    //   - lastInterestCalculationDate: timestamp (optional)
+    //   - accruedInterest: number (optional, >= 0)
+    //
+    // Collection: transactions
+    // Fields:
+    //   - loanId: string (required)
+    //   - amount: number (required, > 0)
+    //   - type: string (required, ['interest', 'principal'])
+    //   - date: timestamp (required)
+    //   - notes: string (optional)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() && 
+        (request.auth.token.email == "bhureom110@gmail.com" && request.auth.token.email_verified == true);
+    }
+
+    // Domain Validators
+    function isValidCustomer(data) {
+      return data.name is string && data.name.size() > 0 && data.name.size() <= 100 &&
+             data.phone is string && data.phone.size() >= 10 && data.phone.size() <= 15 &&
+             (!('address' in data) || (data.address is string && data.address.size() <= 200)) &&
+             data.createdAt is timestamp;
+    }
+
+    function isValidLoan(data) {
+      return data.customerId is string &&
+             data.principalAmount is number && data.principalAmount > 0 &&
+             data.currentPrincipal is number && data.currentPrincipal >= 0 &&
+             data.interestRate is number && data.interestRate > 0 &&
+             data.startDate is timestamp &&
+             data.status in ['active', 'closed'] &&
+             (!('accruedInterest' in data) || (data.accruedInterest is number && data.accruedInterest >= 0)) &&
+             (!('lastInterestCalculationDate' in data) || data.lastInterestCalculationDate is timestamp) &&
+             (!('closedAt' in data) || data.closedAt is timestamp);
+    }
+
+    function isValidTransaction(data) {
+      return data.loanId is string &&
+             data.amount is number && data.amount > 0 &&
+             data.type in ['interest', 'principal', 'final'] &&
+             data.date is timestamp &&
+             (!('notes' in data) || (data.notes is string && data.notes.size() <= 500));
+    }
+
+    // Rules
+    match /customers/{customerId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidCustomer(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /loans/{loanId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidLoan(request.resource.data);
+      allow delete: if isAdmin();
+    }
+
+    match /transactions/{transactionId} {
+      allow read: if isAuthenticated();
+      allow create, update: if isAdmin() && isValidTransaction(request.resource.data);
+      allow delete: if isAdmin();
+    }
+  }
+}

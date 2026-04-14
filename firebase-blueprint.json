@@ -1,0 +1,59 @@
+{
+  "entities": {
+    "Customer": {
+      "title": "Customer",
+      "description": "A person who has taken a loan.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "description": "Full name of the customer" },
+        "phone": { "type": "string", "description": "Contact number" },
+        "address": { "type": "string", "description": "Optional address" },
+        "createdAt": { "type": "string", "format": "date-time", "description": "When the customer was added" }
+      },
+      "required": ["name", "phone", "createdAt"]
+    },
+    "Loan": {
+      "title": "Loan",
+      "description": "A loan record for a customer.",
+      "type": "object",
+      "properties": {
+        "customerId": { "type": "string", "description": "Reference to the customer" },
+        "principalAmount": { "type": "number", "description": "Initial principal amount" },
+        "currentPrincipal": { "type": "number", "description": "Remaining principal amount" },
+        "interestRate": { "type": "number", "description": "Monthly interest rate (e.g., 3 for 3%)" },
+        "startDate": { "type": "string", "format": "date-time", "description": "When the loan started" },
+        "status": { "type": "string", "enum": ["active", "closed"], "description": "Current status of the loan" },
+        "lastInterestCalculationDate": { "type": "string", "format": "date-time", "description": "Last time interest was added to accruedInterest" },
+        "accruedInterest": { "type": "number", "description": "Total interest accumulated but not yet paid" }
+      },
+      "required": ["customerId", "principalAmount", "currentPrincipal", "interestRate", "startDate", "status"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "A payment or adjustment record.",
+      "type": "object",
+      "properties": {
+        "loanId": { "type": "string", "description": "Reference to the loan" },
+        "amount": { "type": "number", "description": "Amount paid" },
+        "type": { "type": "string", "enum": ["interest", "principal"], "description": "Whether the payment is for interest or principal" },
+        "date": { "type": "string", "format": "date-time", "description": "Date of transaction" },
+        "notes": { "type": "string", "description": "Optional notes" }
+      },
+      "required": ["loanId", "amount", "type", "date"]
+    }
+  },
+  "firestore": {
+    "/customers/{customerId}": {
+      "schema": "Customer",
+      "description": "Collection of customers"
+    },
+    "/loans/{loanId}": {
+      "schema": "Loan",
+      "description": "Collection of loans"
+    },
+    "/transactions/{transactionId}": {
+      "schema": "Transaction",
+      "description": "Collection of transactions"
+    }
+  }
+}
