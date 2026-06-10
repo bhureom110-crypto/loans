@@ -69,21 +69,21 @@ export function AddTransactionDialog({ loan, type, children }: AddTransactionDia
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={children} />
-      <DialogContent className="sm:max-w-[400px] rounded-[2rem]">
+      <DialogContent className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-1.5rem)] sm:w-full max-w-full sm:max-w-[420px] h-auto max-h-[95vh] flex flex-col p-5 sm:p-6 overflow-y-auto rounded-[2rem] border-none shadow-2xl z-55 bg-white ring-0">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-black flex items-center gap-3">
-            {type === 'interest' ? <TrendingUp className="w-7 h-7 text-green-600" /> : <IndianRupee className="w-7 h-7 text-blue-600" />}
+          <DialogTitle className="text-xl sm:text-2xl font-black flex items-center gap-3">
+            {type === 'interest' ? <TrendingUp className="w-5 h-5 sm:w-7 sm:h-7 text-green-600" /> : <IndianRupee className="w-5 h-5 sm:w-7 sm:h-7 text-blue-600" />}
             {type === 'interest' ? 'Collect Interest' : 'Pay Principal'}
           </DialogTitle>
         </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-6 pt-4">
-          <div className="space-y-2">
-            <Label htmlFor="tx-date" className="text-stone-600 font-bold">Payment Date</Label>
+        <form onSubmit={handleSubmit} className="space-y-4 sm:space-y-6 pt-2 sm:pt-4">
+          <div className="space-y-1.5 sm:space-y-2">
+            <Label htmlFor="tx-date" className="text-stone-600 font-bold text-xs sm:text-sm">Payment Date</Label>
             <Popover>
               <PopoverTrigger render={
                 <Button
                   variant="outline"
-                  className="w-full h-12 rounded-xl border-stone-200 justify-start text-left font-normal"
+                  className="w-full h-10 sm:h-12 rounded-xl border-stone-200 justify-start text-left font-normal text-xs sm:text-sm"
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
                   {date ? format(date, "dd-MM-yyyy") : <span>Pick a date</span>}
@@ -100,7 +100,7 @@ export function AddTransactionDialog({ loan, type, children }: AddTransactionDia
             </Popover>
           </div>
 
-          <div className="space-y-2">
+          <div className="space-y-1.5 sm:space-y-2">
             <CalculatorInput 
               id="amount" 
               label="Payment Amount"
@@ -108,25 +108,25 @@ export function AddTransactionDialog({ loan, type, children }: AddTransactionDia
               value={amount}
               onChange={setAmount}
             />
-            <p className="text-sm text-stone-400 font-bold mt-2">
+            <p className="text-xs sm:text-sm text-stone-400 font-bold mt-1.5 sm:mt-2">
               {type === 'interest' 
                 ? `Currently due: ${formatCurrency(getLiveInterest(loan))}` 
                 : `Remaining principal: ${formatCurrency(loan.currentPrincipal)}`}
             </p>
           </div>
-          <div className="space-y-2">
-            <Label htmlFor="notes" className="text-stone-600 font-bold">Notes (Optional)</Label>
+          <div className="space-y-1.5 sm:space-y-2">
+            <Label htmlFor="notes" className="text-stone-600 font-bold text-xs sm:text-sm">Notes (Optional)</Label>
             <Input 
               id="notes" 
               placeholder="e.g. Paid by cash" 
-              className="h-12 rounded-xl border-stone-200"
+              className="h-10 sm:h-12 rounded-xl border-stone-200 text-xs sm:text-sm"
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
             />
           </div>
           <Button 
             type="submit" 
-            className={`w-full h-16 rounded-2xl font-black text-xl text-white shadow-lg ${
+            className={`w-full h-12 sm:h-16 rounded-xl sm:rounded-2xl font-black text-sm sm:text-xl text-white shadow-md sm:shadow-lg ${
               type === 'interest' ? 'bg-green-600 hover:bg-green-700 shadow-green-100' : 'bg-blue-600 hover:bg-blue-700 shadow-blue-100'
             }`}
             disabled={loading}

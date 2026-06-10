@@ -2,12 +2,13 @@ import React, { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { CustomerWithLoans, Loan, Transaction } from '../types';
 import { formatCurrency, formatDate } from '../lib/loanUtils';
-import { IndianRupee, Users, TrendingUp, Clock, Phone, Search, ArrowRight, X } from 'lucide-react';
+import { IndianRupee, Users, TrendingUp, Clock, Phone, Search, ArrowRight, X, ArrowLeft } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Input } from './ui/input';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from './ui/dialog';
 import { ScrollArea } from './ui/scroll-area';
+import { InterestReminders } from './InterestReminders';
 
 import { doc, updateDoc, increment, Timestamp, writeBatch, getDocs, collection } from 'firebase/firestore';
 import { db } from '../lib/firebase';
@@ -15,6 +16,7 @@ import { calculateAccruedInterest, getLiveInterest } from '../lib/loanUtils';
 import { exportToCSV } from '../lib/exportUtils';
 import { Download, Trash2 } from 'lucide-react';
 import { ConfirmDialog } from './ConfirmDialog';
+import { AddTransactionDialog } from './AddTransactionDialog';
 
 interface DashboardProps {
   customers: CustomerWithLoans[];
@@ -86,11 +88,13 @@ export function Dashboard({ customers, loans, transactions, onSelectCustomer }: 
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex flex-col gap-1">
-          <h2 className="text-4xl font-black text-stone-900 flex items-center gap-4">
-            Loan Ledger
+    <div className="space-y-6 sm:space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex flex-col gap-1.5 w-full sm:w-auto">
+          <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+            <h2 className="text-2xl xs:text-3xl sm:text-4xl font-black text-stone-900">
+              Loan Ledger
+            </h2>
             <div className="flex gap-2">
               <Button 
                 variant="outline" 
@@ -111,16 +115,16 @@ export function Dashboard({ customers, loans, transactions, onSelectCustomer }: 
                 Clean All
               </Button>
             </div>
-          </h2>
-          <p className="text-stone-500 font-medium">Today is {formatDate(new Date())}</p>
+          </div>
+          <p className="text-stone-500 font-medium text-xs sm:text-base">Today is {formatDate(new Date())}</p>
         </div>
         
         {/* Quick Access Search */}
-        <div className="relative w-full md:w-72">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-stone-400" />
+        <div className="relative w-full sm:w-72">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-4 h-4 sm:w-5 sm:h-5 text-stone-400" />
           <Input 
             placeholder="Quick search customer..." 
-            className="pl-12 h-14 rounded-2xl border-stone-200 bg-white shadow-sm text-lg"
+            className="pl-12 h-11 sm:h-14 rounded-xl sm:rounded-2xl border-stone-200 bg-white shadow-sm text-sm sm:text-lg"
             value={quickSearch}
             onChange={(e) => setQuickSearch(e.target.value)}
           />
@@ -136,7 +140,7 @@ export function Dashboard({ customers, loans, transactions, onSelectCustomer }: 
                   className="w-full p-4 text-left hover:bg-stone-50 flex items-center justify-between border-b border-stone-50 last:border-0"
                 >
                   <div>
-                    <div className="font-bold text-stone-900">{c.name}</div>
+                    <div className="font-bold text-stone-900 text-sm sm:text-base">{c.name}</div>
                     <div className="text-xs text-stone-400">{c.phone}</div>
                   </div>
                   <ArrowRight className="w-4 h-4 text-stone-300" />
@@ -146,6 +150,12 @@ export function Dashboard({ customers, loans, transactions, onSelectCustomer }: 
           )}
         </div>
       </div>
+
+      {/* Priority Interest Reminders & WhatsApp Actions */}
+      <InterestReminders 
+        customers={customers} 
+        onSelectCustomer={onSelectCustomer} 
+      />
 
       {/* Stats Grid */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -177,42 +187,53 @@ export function Dashboard({ customers, loans, transactions, onSelectCustomer }: 
 
       {/* Drill Down Modal */}
       <Dialog open={!!drillDown} onOpenChange={(open) => !open && setDrillDown(null)}>
-        <DialogContent className="sm:max-w-[600px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl">
-          <div className="bg-stone-900 p-8 text-white flex justify-between items-center">
+        <DialogContent className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full h-full sm:h-auto sm:max-h-[85vh] sm:max-w-[600px] max-w-full max-h-screen flex flex-col p-0 overflow-hidden rounded-none sm:rounded-[2.5rem] border-none shadow-2xl z-50 ring-0">
+          <div className="bg-stone-900 p-5 sm:p-8 text-white flex flex-col gap-3">
+            {/* Elegant Back/Close Button for Mobile View */}
+            <div className="flex items-center gap-3 sm:hidden border-b border-stone-800 pb-2">
+              <Button
+                variant="ghost"
+                onClick={() => setDrillDown(null)}
+                className="text-stone-400 hover:text-white p-0 h-8 w-8 rounded-lg hover:bg-stone-850"
+              >
+                <ArrowLeft className="w-5 h-5" />
+              </Button>
+              <span className="font-black text-xs uppercase tracking-widest text-stone-400">Back</span>
+            </div>
             <DialogHeader>
-              <DialogTitle className="text-2xl font-black">
+              <DialogTitle className="text-xl sm:text-2xl font-black">
                 {drillDown === 'principal' ? 'Principal Breakdown' : 
                  drillDown === 'interest' ? 'Interest Breakdown' : 'Active Customers'}
               </DialogTitle>
             </DialogHeader>
           </div>
-          <ScrollArea className="max-h-[60vh] p-6 bg-stone-50">
-            <div className="space-y-4">
+          <ScrollArea className="flex-1 p-4 sm:p-6 bg-stone-50">
+            <div className="space-y-3 sm:space-y-4">
               {getDrillDownData().map(c => (
                 <div 
                   key={c.id} 
-                  className="bg-white p-5 rounded-3xl border border-stone-100 flex items-center justify-between cursor-pointer hover:shadow-md transition-all"
+                  className="bg-white p-4 sm:p-5 rounded-2xl sm:rounded-3xl border border-stone-100 flex items-center justify-between cursor-pointer hover:shadow-md transition-all"
                   onClick={() => {
                     onSelectCustomer(c.id);
                     setDrillDown(null);
                   }}
                 >
-                  <div className="flex items-center gap-4">
-                    <div className="w-10 h-10 bg-stone-100 rounded-xl flex items-center justify-center font-bold text-stone-600">
+                  <div className="flex items-center gap-3 sm:gap-4">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 bg-stone-100 rounded-lg sm:rounded-xl flex items-center justify-center font-bold text-stone-600 text-sm sm:text-base">
                       {c.name.charAt(0)}
                     </div>
                     <div>
-                      <div className="font-bold text-stone-900">{c.name}</div>
+                      <div className="font-bold text-stone-900 text-sm sm:text-base">{c.name}</div>
                       <div className="text-xs text-stone-400">{c.phone}</div>
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="font-black text-stone-900">
+                    <div className="font-black text-stone-900 text-sm sm:text-base">
                       {drillDown === 'principal' ? formatCurrency(c.totalPrincipal) : 
                        drillDown === 'interest' ? formatCurrency(c.loans.reduce((sum, l) => sum + getLiveInterest(l), 0)) : 
                        `${c.loans.length} Loans`}
                     </div>
-                    <div className="text-[10px] text-stone-400 uppercase font-bold tracking-widest">
+                    <div className="text-[9px] sm:text-[10px] text-stone-400 uppercase font-bold tracking-widest">
                       {drillDown === 'principal' ? 'Principal' : drillDown === 'interest' ? 'Interest' : 'Active'}
                     </div>
                   </div>
@@ -251,7 +272,8 @@ export function Dashboard({ customers, loans, transactions, onSelectCustomer }: 
         {collectionsDue.length > 0 ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             {collectionsDue.map(customer => {
-              const customerInterest = customer.loans.reduce((sum, l) => sum + getLiveInterest(l), 0);
+              const activeLoans = customer.loans.filter(l => l.status === 'active');
+              const customerInterest = activeLoans.reduce((sum, l) => sum + getLiveInterest(l), 0);
               return (
                 <Card 
                   key={customer.id} 
@@ -274,10 +296,28 @@ export function Dashboard({ customers, loans, transactions, onSelectCustomer }: 
                         </Badge>
                       </div>
                     </div>
-                    <div className="flex gap-2 md:gap-3">
-                      <Button className="flex-1 bg-stone-900 hover:bg-stone-800 text-white font-bold h-12 md:h-14 rounded-2xl text-base md:text-lg">
-                        Collect
-                      </Button>
+                    <div className="flex gap-2 md:gap-3" onClick={(e) => e.stopPropagation()}>
+                      {activeLoans.length === 1 ? (
+                        <>
+                          <AddTransactionDialog loan={activeLoans[0]} type="interest">
+                            <Button className="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold h-12 md:h-14 rounded-2xl text-xs md:text-sm">
+                              Interest
+                            </Button>
+                          </AddTransactionDialog>
+                          <AddTransactionDialog loan={activeLoans[0]} type="principal">
+                            <Button className="flex-1 bg-blue-600 hover:bg-blue-700 text-white font-bold h-12 md:h-14 rounded-2xl text-xs md:text-sm">
+                              Principal
+                            </Button>
+                          </AddTransactionDialog>
+                        </>
+                      ) : (
+                        <Button 
+                          onClick={() => onSelectCustomer(customer.id)}
+                          className="flex-1 bg-stone-900 hover:bg-stone-800 text-white font-bold h-12 md:h-14 rounded-2xl text-base md:text-lg"
+                        >
+                          Select Loan ({activeLoans.length})
+                        </Button>
+                      )}
                       <Button 
                         variant="outline" 
                         className="h-12 w-12 md:h-14 md:w-14 p-0 rounded-2xl border-stone-200 hover:bg-stone-50"

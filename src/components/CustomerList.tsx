@@ -44,53 +44,53 @@ export function CustomerList({ customers, onSelectCustomer }: CustomerListProps)
   };
 
   return (
-    <div className="space-y-8">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
+    <div className="space-y-6 sm:space-y-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-4xl font-black text-stone-900 mb-1">Customers</h2>
-          <p className="text-stone-500 font-medium text-lg">Manage your clients and their loan history.</p>
+          <h2 className="text-2xl sm:text-4xl font-black text-stone-900 mb-0.5">Customers</h2>
+          <p className="text-stone-500 font-medium text-sm sm:text-lg">Manage your clients and their loan history.</p>
         </div>
         <AddCustomerDialog>
-          <Button className="bg-stone-900 hover:bg-stone-800 text-white rounded-2xl h-16 px-8 gap-3 font-black text-xl shadow-lg shadow-stone-100">
-            <UserPlus className="w-6 h-6" />
+          <Button className="bg-stone-900 hover:bg-stone-800 text-white rounded-xl sm:rounded-2xl h-12 sm:h-16 px-4 sm:px-8 gap-2 sm:gap-3 font-black text-sm sm:text-xl shadow-md sm:shadow-lg shadow-stone-100">
+            <UserPlus className="w-5 h-5 sm:w-6 sm:h-6" />
             Add Customer
           </Button>
         </AddCustomerDialog>
       </div>
 
       {/* Search and Sort */}
-      <div className="flex flex-col md:flex-row gap-4">
+      <div className="flex flex-col sm:flex-row gap-3">
         <div className="relative flex-1">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-6 h-6 text-stone-400" />
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 sm:w-6 sm:h-6 text-stone-400" />
           <Input 
             placeholder="Search by name or phone..." 
-            className="pl-14 h-16 rounded-2xl border-stone-200 bg-white shadow-sm text-xl font-medium"
+            className="pl-12 sm:pl-14 h-12 sm:h-16 rounded-xl sm:rounded-2xl border-stone-200 bg-white shadow-sm text-sm sm:text-xl font-medium"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
           />
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-2.5">
           <Button 
             variant="outline" 
-            className={`h-16 rounded-2xl border-stone-200 px-6 gap-3 font-black text-lg shadow-sm ${sortKey === 'name' ? 'bg-stone-900 text-white border-stone-900' : 'bg-white'}`}
+            className={`h-12 sm:h-16 rounded-xl sm:rounded-2xl border-stone-200 px-4 sm:px-6 gap-2 sm:gap-3 font-black text-xs sm:text-lg shadow-sm ${sortKey === 'name' ? 'bg-stone-900 text-white border-stone-900 font-black' : 'bg-white'}`}
             onClick={() => toggleSort('name')}
           >
             Name
-            {sortKey === 'name' && (sortOrder === 'asc' ? <SortAsc className="w-5 h-5" /> : <SortDesc className="w-5 h-5" />)}
+            {sortKey === 'name' && (sortOrder === 'asc' ? <SortAsc className="w-4 h-4 sm:w-5 sm:h-5" /> : <SortDesc className="w-4 h-4 sm:w-5 sm:h-5" />)}
           </Button>
           <Button 
             variant="outline" 
-            className={`h-16 rounded-2xl border-stone-200 px-6 gap-3 font-black text-lg shadow-sm ${sortKey === 'amount' ? 'bg-stone-900 text-white border-stone-900' : 'bg-white'}`}
+            className={`h-12 sm:h-16 rounded-xl sm:rounded-2xl border-stone-200 px-4 sm:px-6 gap-2 sm:gap-3 font-black text-xs sm:text-lg shadow-sm ${sortKey === 'amount' ? 'bg-stone-900 text-white border-stone-900 font-black' : 'bg-white'}`}
             onClick={() => toggleSort('amount')}
           >
             Amount
-            {sortKey === 'amount' && (sortOrder === 'asc' ? <SortAsc className="w-5 h-5" /> : <SortDesc className="w-5 h-5" />)}
+            {sortKey === 'amount' && (sortOrder === 'asc' ? <SortAsc className="w-4 h-4 sm:w-5 sm:h-5" /> : <SortDesc className="w-4 h-4 sm:w-5 sm:h-5" />)}
           </Button>
         </div>
       </div>
 
       {/* List */}
-      <div className="grid grid-cols-1 gap-3 md:gap-4">
+      <div className="grid grid-cols-1 gap-2.5 sm:gap-4">
         {filteredCustomers.map(customer => {
           const interestDue = customer.loans.reduce((sum, l) => sum + getLiveInterest(l), 0);
           const totalPrincipal = customer.loans.reduce((sum, l) => sum + l.currentPrincipal, 0);
@@ -99,35 +99,35 @@ export function CustomerList({ customers, onSelectCustomer }: CustomerListProps)
             <div 
               key={customer.id}
               onClick={() => onSelectCustomer(customer.id)}
-              className="bg-white border-2 border-stone-100 p-4 md:p-6 rounded-[1.5rem] md:rounded-[2rem] flex items-center justify-between hover:border-stone-900 cursor-pointer transition-all group shadow-sm hover:shadow-xl active:scale-[0.98]"
+              className="bg-white border border-stone-200 p-3.5 sm:p-6 rounded-[1.25rem] sm:rounded-[2rem] flex items-center justify-between hover:border-stone-900 cursor-pointer transition-all group shadow-sm hover:shadow-md active:scale-[0.98]"
             >
-              <div className="flex items-center gap-3 md:gap-6 min-w-0 flex-1">
-                <div className="w-12 h-12 md:w-16 md:h-16 bg-stone-50 rounded-xl md:rounded-2xl flex items-center justify-center text-stone-400 font-black text-xl md:text-2xl group-hover:bg-stone-900 group-hover:text-white transition-all shrink-0">
+              <div className="flex items-center gap-3 sm:gap-6 min-w-0 flex-1 pr-1 sm:pr-4">
+                <div className="w-10 h-10 sm:w-16 sm:h-16 bg-stone-50 rounded-xl sm:rounded-2xl flex items-center justify-center text-stone-400 font-black text-base sm:text-2xl group-hover:bg-stone-900 group-hover:text-white transition-all shrink-0">
                   {customer.name.charAt(0)}
                 </div>
                 <div className="min-w-0 flex-1">
-                  <h4 className="font-black text-lg md:text-2xl text-stone-900 group-hover:text-stone-700 transition-colors truncate">{customer.name}</h4>
-                  <p className="text-sm md:text-lg text-stone-500 flex items-center gap-1 md:gap-2 font-medium mt-0.5 md:mt-1 truncate">
-                    <Phone className="w-3 h-3 md:w-5 h-5" />
+                  <h4 className="font-black text-base sm:text-2xl text-stone-900 group-hover:text-stone-700 transition-colors truncate">{customer.name}</h4>
+                  <p className="text-xs sm:text-lg text-stone-400 flex items-center gap-1 sm:gap-2 font-medium mt-0.5 truncate">
+                    <Phone className="w-3.5 h-3.5 sm:w-5 sm:h-5" />
                     {customer.phone}
                   </p>
                 </div>
               </div>
-              <div className="flex items-center gap-4 md:gap-8 shrink-0">
+              <div className="flex items-center gap-3 sm:gap-8 shrink-0">
                 <div className="text-right">
-                  <div className="text-[8px] md:text-xs text-stone-400 font-black uppercase tracking-widest mb-0.5 md:mb-1">Interest</div>
-                  <div className="text-sm md:text-2xl font-black text-green-600">
+                  <div className="text-[8px] sm:text-xs text-stone-400 font-black uppercase tracking-widest mb-0.5">Interest</div>
+                  <div className="text-xs sm:text-2xl font-black text-green-600 truncate">
                     {formatCurrency(interestDue)}
                   </div>
                 </div>
-                <div className="text-right hidden md:block">
-                  <div className="text-xs text-stone-400 font-black uppercase tracking-widest mb-1">Total Principal</div>
-                  <div className="text-2xl font-black text-stone-900">
+                <div className="text-right">
+                  <div className="text-[8px] sm:text-xs text-stone-400 font-black uppercase tracking-widest mb-0.5">Principal</div>
+                  <div className="text-xs sm:text-2xl font-black text-stone-900 truncate">
                     {formatCurrency(totalPrincipal)}
                   </div>
                 </div>
-                <div className="w-8 h-8 md:w-12 md:h-12 rounded-full bg-stone-50 flex items-center justify-center group-hover:bg-stone-900 transition-all">
-                  <ArrowRight className="w-4 h-4 md:w-6 h-6 text-stone-300 group-hover:text-white" />
+                <div className="w-6 h-6 sm:w-12 sm:h-12 rounded-full bg-stone-50 flex items-center justify-center group-hover:bg-stone-900 transition-all shrink-0">
+                  <ArrowRight className="w-3.5 h-3.5 sm:w-6 sm:h-6 text-stone-300 group-hover:text-white" />
                 </div>
               </div>
             </div>

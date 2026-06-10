@@ -252,17 +252,19 @@ export default function App() {
               exit={{ opacity: 0, x: 10 }}
               className="space-y-6"
             >
-              <AIAssistant 
-                customers={customersWithLoans} 
-                loans={loans} 
-                transactions={transactions} 
-              />
               <Dashboard 
                 customers={customersWithLoans} 
                 loans={loans} 
                 transactions={transactions} 
                 onSelectCustomer={setSelectedCustomerId}
               />
+              <div className="mt-8 border-t border-stone-200/60 pt-8" id="ai-insights-section">
+                <AIAssistant 
+                  customers={customersWithLoans} 
+                  loans={loans} 
+                  transactions={transactions} 
+                />
+              </div>
             </motion.div>
           )}
           {view === 'customers' && (

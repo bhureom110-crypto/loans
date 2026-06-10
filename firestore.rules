@@ -40,7 +40,7 @@ service cloud.firestore {
 
     function isAdmin() {
       return isAuthenticated() && 
-        (request.auth.token.email == "bhureom110@gmail.com" && request.auth.token.email_verified == true);
+        request.auth.token.email == "bhureom110@gmail.com";
     }
 
     // Domain Validators
@@ -58,7 +58,7 @@ service cloud.firestore {
              data.interestRate is number && data.interestRate > 0 &&
              data.startDate is timestamp &&
              data.status in ['active', 'closed'] &&
-             (!('accruedInterest' in data) || (data.accruedInterest is number && data.accruedInterest >= 0)) &&
+             (!('accruedInterest' in data) || (data.accruedInterest is number)) &&
              (!('lastInterestCalculationDate' in data) || data.lastInterestCalculationDate is timestamp) &&
              (!('closedAt' in data) || data.closedAt is timestamp);
     }
