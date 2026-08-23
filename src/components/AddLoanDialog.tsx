@@ -70,7 +70,7 @@ export function AddLoanDialog({ customerId, children }: { customerId: string, ch
                   {startDate ? format(startDate, "dd-MM-yyyy") : <span>Pick a date</span>}
                 </Button>
               } />
-              <PopoverContent className="w-auto p-0" align="start">
+              <PopoverContent className="w-auto p-0 z-[9999] bg-white border-2 border-stone-200 shadow-2xl rounded-2xl" align="start">
                 <Calendar
                   mode="single"
                   selected={startDate}

@@ -26,7 +26,11 @@ export interface Transaction {
   loanId: string;
   amount: number;
   type: 'interest' | 'principal' | 'final';
-  date: Timestamp;
+  date: Timestamp; // Actual Payment Received Date
+  receivedDate?: Timestamp; // Explicit payment received date
+  interestPeriodStart?: Timestamp; // Start of period covered (e.g. 23-08-2026)
+  interestPeriodEnd?: Timestamp; // End of period covered (e.g. 23-09-2026)
+  createdAt?: Timestamp; // Record entry timestamp
   notes?: string;
 }
 

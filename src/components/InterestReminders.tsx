@@ -4,8 +4,8 @@ import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
 import { Clock, Phone, TrendingUp, IndianRupee, Send, Copy, Calendar, AlertCircle, ShieldAlert, Sparkles, User, ExternalLink } from 'lucide-react';
-import { formatCurrency, formatDate, getLiveInterest } from '../lib/loanUtils';
-import { addMonths, startOfDay, differenceInDays } from 'date-fns';
+import { formatCurrency, formatDate, getLiveInterest, generateStandardReminderWhatsAppText } from '../lib/loanUtils';
+import { addMonths, startOfDay, differenceInDays, format } from 'date-fns';
 import { AddTransactionDialog } from './AddTransactionDialog';
 
 interface InterestRemindersProps {
@@ -206,22 +206,19 @@ export function InterestReminders({ customers, onSelectCustomer }: InterestRemin
   };
 
   const sendPersonalReminder = (pl: typeof sortedReminders[0]) => {
-    const formattedInt = formatCurrency(pl.liveInt).toUpperCase();
-    const formattedPrincipal = formatCurrency(pl.loan.currentPrincipal).toUpperCase();
-    const periodStr = `${formatDate(pl.periodFrom)} to ${formatDate(pl.periodTo)}`;
+    const startDate = format(pl.periodFrom, 'dd-MM-yyyy');
+    const endDate = format(pl.periodTo, 'dd-MM-yyyy');
+    const totalMonthsAndDays = `${Math.max(1, pl.unpaidMonths)} month(s)`;
+    const interestAmount = pl.liveInt > 0 ? pl.liveInt : ((pl.loan.currentPrincipal * pl.loan.interestRate) / 100);
 
-    const text = `*📢 INTEREST DUE REMINDER*
-----------------------------
-👤 *NAME:* ${pl.customer.name.toUpperCase()}
-💰 *INTEREST AMOUNT:* *${formattedInt}*
-🗓️ *PERIOD:* ${periodStr}
-💵 *PRINCIPAL:* ${formattedPrincipal}
-⚠️ *OVERDUE:* *${pl.unpaidMonths} MONTH(S)*
-----------------------------
-
-Kindly clear the outstanding interest payment. Please ignore this reminder if paid already. Thank you!
-
-_Sent on behalf of Mr. Vishwanath_`;
+    const text = generateStandardReminderWhatsAppText({
+      principal: pl.loan.currentPrincipal,
+      rate: pl.loan.interestRate,
+      startDate,
+      endDate,
+      totalMonthsAndDays,
+      interestAmount,
+    });
     
     // Strip special characters and check starting digits (ensure proper routing prefix)
     let cleanedPhone = pl.customer.phone.replace(/[^0-9]/g, '');
