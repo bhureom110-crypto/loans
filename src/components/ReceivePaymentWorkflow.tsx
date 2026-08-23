@@ -190,21 +190,21 @@ export function ReceivePaymentWorkflow({
     }
 
     if (num <= 0) {
-      return { isValid: false, errorMessage: 'Amount must be greater than ₹0.' };
+      return { isValid: false, errorMessage: 'Payment amount must be greater than ₹0.' };
     }
 
     if (paymentType === 'interest') {
       if (maxPayableInterest > 0 && num > maxPayableInterest) {
         return {
           isValid: false,
-          errorMessage: `Cannot accept more than the due amount of ₹${maxPayableInterest.toLocaleString('en-IN')}`
+          errorMessage: `Payment cannot exceed the outstanding interest of ₹${maxPayableInterest.toLocaleString('en-IN')}`
         };
       }
     } else {
       if (maxPayablePrincipal > 0 && num > maxPayablePrincipal) {
         return {
           isValid: false,
-          errorMessage: `Cannot accept more than the due amount of ₹${maxPayablePrincipal.toLocaleString('en-IN')}`
+          errorMessage: `Payment cannot exceed the outstanding principal of ₹${maxPayablePrincipal.toLocaleString('en-IN')}`
         };
       }
     }
@@ -346,7 +346,7 @@ export function ReceivePaymentWorkflow({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-1rem)] sm:w-full max-w-full sm:max-w-[540px] max-h-[95vh] flex flex-col p-0 overflow-hidden rounded-[2.5rem] border-none shadow-2xl z-55 bg-white ring-0">
+      <DialogContent className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-1rem)] sm:w-full max-w-full sm:max-w-[540px] max-h-[92vh] flex flex-col p-0 overflow-y-auto overscroll-contain rounded-[2.5rem] border-none shadow-2xl z-55 bg-white ring-0">
         
         {/* Simple High-Contrast Header */}
         <div className={`p-6 text-white transition-colors flex items-center justify-between ${

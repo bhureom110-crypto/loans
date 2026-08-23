@@ -160,15 +160,22 @@ export function CustomerList({ customers, onSelectCustomer }: CustomerListProps)
                     </div>
                   </div>
 
-                  <Badge className="bg-stone-100 text-stone-800 font-black text-xs px-2.5 py-1">
-                    {activeLoans.length} {activeLoans.length === 1 ? 'Loan' : 'Loans'}
-                  </Badge>
+                  <div className="flex flex-col items-end gap-1 shrink-0">
+                    <Badge className="bg-stone-100 text-stone-800 font-black text-xs px-2.5 py-1">
+                      {activeLoans.length} {activeLoans.length === 1 ? 'Loan' : 'Loans'}
+                    </Badge>
+                    {activeLoans.length > 0 && (
+                      <span className="text-[11px] font-black text-amber-700 bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-lg whitespace-nowrap">
+                        {activeLoans.length === 1 ? `${activeLoans[0].interestRate}%/mo` : `${activeLoans[0].interestRate}%+ /mo`}
+                      </span>
+                    )}
+                  </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-3 mt-4">
                   <div className="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200">
                     <div className="text-[10px] font-black uppercase tracking-wider text-emerald-800">
-                      Interest Due
+                      Calculated Interest
                     </div>
                     <div className="text-lg sm:text-2xl font-black text-emerald-700 mt-0.5">
                       {formatCurrency(interestDue)}
@@ -177,7 +184,7 @@ export function CustomerList({ customers, onSelectCustomer }: CustomerListProps)
 
                   <div className="bg-stone-50 p-3.5 rounded-2xl border border-stone-200">
                     <div className="text-[10px] font-black uppercase tracking-wider text-stone-500">
-                      Active Principal
+                      Principal Amount
                     </div>
                     <div className="text-lg sm:text-2xl font-black text-stone-900 mt-0.5">
                       {formatCurrency(totalPrincipal)}

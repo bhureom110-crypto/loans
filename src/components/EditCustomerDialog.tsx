@@ -40,14 +40,16 @@ export function EditCustomerDialog({ customer, open, onOpenChange }: EditCustome
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[400px] rounded-3xl">
-        <DialogHeader>
-          <DialogTitle className="text-2xl font-bold flex items-center gap-2">
-            <User className="w-6 h-6" />
-            Edit Customer
-          </DialogTitle>
-        </DialogHeader>
-        <form onSubmit={handleSubmit} className="space-y-6 pt-4">
+      <DialogContent className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-1.5rem)] sm:w-full sm:max-w-[440px] max-h-[92vh] flex flex-col p-0 overflow-y-auto overscroll-contain rounded-3xl border-none shadow-2xl bg-white z-50">
+        <div className="bg-stone-900 p-6 text-white shrink-0">
+          <DialogHeader>
+            <DialogTitle className="text-2xl font-black flex items-center gap-2.5">
+              <User className="w-6 h-6 text-amber-400" />
+              Edit Customer
+            </DialogTitle>
+          </DialogHeader>
+        </div>
+        <form onSubmit={handleSubmit} className="p-6 space-y-6 bg-white">
           <div className="space-y-2">
             <Label htmlFor="edit-name" className="text-stone-600">Full Name</Label>
             <div className="relative">

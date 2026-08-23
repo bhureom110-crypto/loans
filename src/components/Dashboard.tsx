@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from './ui/card';
 import { CustomerWithLoans, Loan, Transaction } from '../types';
 import { formatCurrency, formatDate, getLiveInterest } from '../lib/loanUtils';
@@ -17,7 +17,9 @@ import {
   Trash2,
   Sparkles,
   Send,
-  UserCheck
+  UserCheck,
+  BarChart3,
+  Calendar
 } from 'lucide-react';
 import { Badge } from './ui/badge';
 import { Button } from './ui/button';
@@ -31,6 +33,19 @@ import { exportToCSV } from '../lib/exportUtils';
 import { ConfirmDialog } from './ConfirmDialog';
 import { doc, updateDoc, increment, Timestamp, writeBatch, getDocs, collection } from 'firebase/firestore';
 import { db } from '../lib/firebase';
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Legend,
+  Area,
+  ComposedChart
+} from 'recharts';
+import { format, subMonths, startOfMonth, endOfMonth, isSameMonth, parseISO } from 'date-fns';
 
 interface DashboardProps {
   customers: CustomerWithLoans[];
@@ -342,6 +357,11 @@ export function Dashboard({ customers, loans, transactions, onSelectCustomer }: 
       </div>
 
       {/* ========================================================================= */}
+      {/* MONTHLY PAYMENT TRENDS LINE CHART (RECHARTS) */}
+      {/* ========================================================================= */}
+      <MonthlyPaymentTrendsChart transactions={transactions} />
+
+      {/* ========================================================================= */}
       {/* SECTION 7, 8, 9, 10: REDESIGNED INTEREST PENDING SECTION */}
       {/* ========================================================================= */}
       <InterestPendingSection 
@@ -476,3 +496,248 @@ function StatCard({
     </Card>
   );
 }
+
+interface MonthlyPaymentTrendsChartProps {
+  transactions: Transaction[];
+}
+
+function MonthlyPaymentTrendsChart({ transactions }: MonthlyPaymentTrendsChartProps) {
+  const [timeRange, setTimeRange] = useState<6 | 12>(6);
+
+  const chartData = useMemo(() => {
+    const now = new Date();
+    const monthsList: { key: string; monthLabel: string; start: Date; end: Date }[] = [];
+
+    // Generate the last N months in ascending chronological order
+    for (let i = timeRange - 1; i >= 0; i--) {
+      const d = subMonths(now, i);
+      monthsList.push({
+        key: format(d, 'yyyy-MM'),
+        monthLabel: format(d, 'MMM yyyy'),
+        start: startOfMonth(d),
+        end: endOfMonth(d),
+      });
+    }
+
+    return monthsList.map(m => {
+      let interest = 0;
+      let principal = 0;
+      let count = 0;
+
+      transactions.forEach(tx => {
+        const txDate = tx.receivedDate?.toDate() || tx.date?.toDate();
+        if (!txDate) return;
+
+        if (txDate >= m.start && txDate <= m.end) {
+          count++;
+          if (tx.type === 'interest') {
+            interest += tx.amount;
+          } else if (tx.type === 'principal' || tx.type === 'final') {
+            principal += tx.amount;
+          }
+        }
+      });
+
+      return {
+        month: m.monthLabel,
+        shortMonth: format(m.start, 'MMM'),
+        interest,
+        principal,
+        total: interest + principal,
+        count,
+      };
+    });
+  }, [transactions, timeRange]);
+
+  const totalCollectedInPeriod = chartData.reduce((sum, item) => sum + item.total, 0);
+  const totalInterestInPeriod = chartData.reduce((sum, item) => sum + item.interest, 0);
+  const totalPrincipalInPeriod = chartData.reduce((sum, item) => sum + item.principal, 0);
+  const avgPerMonth = totalCollectedInPeriod / (chartData.length || 1);
+
+  const customTooltipFormatter = (value: any, name: string) => {
+    const num = Number(value) || 0;
+    const formatted = formatCurrency(num);
+    if (name === 'interest') return [formatted, 'Interest Collected'];
+    if (name === 'principal') return [formatted, 'Principal Received'];
+    if (name === 'total') return [formatted, 'Total Repayments'];
+    return [formatted, name];
+  };
+
+  return (
+    <div className="bg-white p-5 sm:p-7 rounded-3xl border-2 border-stone-200 shadow-sm space-y-4">
+      {/* Chart Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-stone-200">
+        <div className="flex items-center gap-3">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center font-black shrink-0">
+            <TrendingUp className="w-6 h-6" />
+          </div>
+          <div>
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] sm:text-xs font-black uppercase tracking-widest text-stone-500">
+                Visual Financial Trends
+              </span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black text-stone-900 leading-tight">
+              Monthly Payment Trends
+            </h2>
+          </div>
+        </div>
+
+        {/* Time Range Selector */}
+        <div className="flex items-center gap-2 self-start sm:self-auto">
+          <button
+            type="button"
+            onClick={() => setTimeRange(6)}
+            className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all cursor-pointer ${
+              timeRange === 6
+                ? 'bg-stone-900 text-white shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            }`}
+          >
+            Last 6 Months
+          </button>
+          <button
+            type="button"
+            onClick={() => setTimeRange(12)}
+            className={`px-3 py-1.5 rounded-xl font-black text-xs transition-all cursor-pointer ${
+              timeRange === 12
+                ? 'bg-stone-900 text-white shadow-sm'
+                : 'bg-stone-100 text-stone-600 hover:bg-stone-200'
+            }`}
+          >
+            Last 12 Months
+          </button>
+        </div>
+      </div>
+
+      {/* Metric Mini-Pills */}
+      <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3">
+        <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200">
+          <span className="text-[10px] font-black uppercase tracking-wider text-stone-500 block">
+            Total Collected ({timeRange}M)
+          </span>
+          <span className="text-base sm:text-lg font-black text-stone-900 block mt-0.5">
+            {formatCurrency(totalCollectedInPeriod)}
+          </span>
+        </div>
+        <div className="bg-emerald-50/70 p-3 rounded-2xl border border-emerald-200">
+          <span className="text-[10px] font-black uppercase tracking-wider text-emerald-800 block">
+            Interest Collected
+          </span>
+          <span className="text-base sm:text-lg font-black text-emerald-800 block mt-0.5">
+            {formatCurrency(totalInterestInPeriod)}
+          </span>
+        </div>
+        <div className="bg-blue-50/70 p-3 rounded-2xl border border-blue-200">
+          <span className="text-[10px] font-black uppercase tracking-wider text-blue-800 block">
+            Principal Received
+          </span>
+          <span className="text-base sm:text-lg font-black text-blue-800 block mt-0.5">
+            {formatCurrency(totalPrincipalInPeriod)}
+          </span>
+        </div>
+        <div className="bg-stone-50 p-3 rounded-2xl border border-stone-200 col-span-2 sm:col-span-1">
+          <span className="text-[10px] font-black uppercase tracking-wider text-stone-500 block">
+            Monthly Average
+          </span>
+          <span className="text-base sm:text-lg font-black text-stone-900 block mt-0.5">
+            {formatCurrency(Math.round(avgPerMonth))}
+          </span>
+        </div>
+      </div>
+
+      {/* Recharts Line Chart Container */}
+      <div className="w-full h-64 sm:h-72 pt-2">
+        <ResponsiveContainer width="100%" height="100%">
+          <ComposedChart
+            data={chartData}
+            margin={{ top: 10, right: 10, left: -15, bottom: 0 }}
+          >
+            <CartesianGrid strokeDasharray="3 3" stroke="#e7e5e4" vertical={false} />
+            <XAxis 
+              dataKey="shortMonth" 
+              tickLine={false} 
+              axisLine={{ stroke: '#d6d3d1' }}
+              tick={{ fill: '#78716c', fontSize: 11, fontWeight: 700 }}
+            />
+            <YAxis 
+              tickLine={false} 
+              axisLine={{ stroke: '#d6d3d1' }}
+              tick={{ fill: '#78716c', fontSize: 10, fontWeight: 700 }}
+              tickFormatter={(v) => {
+                if (v >= 100000) return `₹${(v / 100000).toFixed(1)}L`;
+                if (v >= 1000) return `₹${(v / 1000).toFixed(0)}k`;
+                return `₹${v}`;
+              }}
+            />
+            <Tooltip
+              formatter={customTooltipFormatter}
+              labelFormatter={(label) => `Month: ${label}`}
+              contentStyle={{
+                backgroundColor: '#1c1917',
+                borderRadius: '1rem',
+                border: 'none',
+                color: '#ffffff',
+                fontWeight: 'bold',
+                padding: '10px 14px',
+                boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.3)',
+              }}
+              itemStyle={{ color: '#ffffff', fontSize: '12px', padding: '2px 0' }}
+            />
+            <Legend 
+              verticalAlign="top"
+              height={36}
+              iconType="circle"
+              formatter={(value) => {
+                if (value === 'interest') return <span className="text-xs font-black text-emerald-800">Interest (₹)</span>;
+                if (value === 'principal') return <span className="text-xs font-black text-blue-800">Principal (₹)</span>;
+                if (value === 'total') return <span className="text-xs font-black text-stone-900">Total (₹)</span>;
+                return <span className="text-xs font-bold text-stone-700">{value}</span>;
+              }}
+            />
+            {/* Smooth visual background area for total trend */}
+            <Area 
+              type="monotone" 
+              dataKey="total" 
+              fill="#f5f5f4" 
+              stroke="none" 
+              opacity={0.7} 
+            />
+            {/* High-contrast Interest Line */}
+            <Line
+              type="monotone"
+              dataKey="interest"
+              name="interest"
+              stroke="#047857"
+              strokeWidth={3}
+              dot={{ r: 4, fill: '#047857', strokeWidth: 2, stroke: '#ffffff' }}
+              activeDot={{ r: 7, fill: '#047857', stroke: '#ffffff', strokeWidth: 3 }}
+            />
+            {/* High-contrast Principal Line */}
+            <Line
+              type="monotone"
+              dataKey="principal"
+              name="principal"
+              stroke="#1d4ed8"
+              strokeWidth={3}
+              dot={{ r: 4, fill: '#1d4ed8', strokeWidth: 2, stroke: '#ffffff' }}
+              activeDot={{ r: 7, fill: '#1d4ed8', stroke: '#ffffff', strokeWidth: 3 }}
+            />
+            {/* Total Line */}
+            <Line
+              type="monotone"
+              dataKey="total"
+              name="total"
+              stroke="#1c1917"
+              strokeWidth={2}
+              strokeDasharray="4 4"
+              dot={{ r: 3, fill: '#1c1917', strokeWidth: 1, stroke: '#ffffff' }}
+              activeDot={{ r: 6, fill: '#1c1917', stroke: '#ffffff', strokeWidth: 2 }}
+            />
+          </ComposedChart>
+        </ResponsiveContainer>
+      </div>
+    </div>
+  );
+}
+

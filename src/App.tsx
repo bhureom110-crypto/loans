@@ -319,7 +319,7 @@ export default function App() {
       </nav>
 
       {/* Main Content Area */}
-      <main className="p-4 sm:p-6 md:p-8 max-w-6xl mx-auto">
+      <main className="p-4 sm:p-6 md:p-8 pb-36 sm:pb-36 md:pb-12 max-w-6xl mx-auto">
         <AnimatePresence mode="wait">
           
           {/* 1. HOME VIEW */}

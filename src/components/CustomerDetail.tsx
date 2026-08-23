@@ -246,7 +246,7 @@ export function CustomerDetail({ customer, onClose }: CustomerDetailProps) {
 
   return (
     <Dialog open={true} onOpenChange={(open) => !open && onClose()}>
-      <DialogContent className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full sm:w-[95vw] sm:max-w-[900px] h-[100dvh] sm:h-[90vh] max-h-[100dvh] sm:max-h-[92vh] flex flex-col p-0 overflow-hidden rounded-none sm:rounded-[2.5rem] border-4 border-black shadow-2xl z-50 ring-0 bg-white text-black">
+      <DialogContent className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full sm:w-[95vw] sm:max-w-[900px] h-[100dvh] sm:h-auto sm:max-h-[92vh] flex flex-col p-0 overflow-y-auto overscroll-contain rounded-none sm:rounded-[2.5rem] border-4 border-black shadow-2xl z-50 ring-0 bg-white text-black">
         {/* Top Header Card - Strictly Pure White & Pure Black with High Contrast */}
         <div className="bg-black p-5 sm:p-7 text-white relative shrink-0">
           {/* Mobile Back Button */}
@@ -368,34 +368,84 @@ export function CustomerDetail({ customer, onClose }: CustomerDetailProps) {
             </div>
           </div>
 
-          {/* Quick Stats Banner inside Profile (High Contrast) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 sm:gap-4 mt-6 pt-5 border-t border-stone-800">
-            <div className="bg-stone-900 p-3.5 sm:p-4 rounded-2xl border border-stone-700">
-              <span className="text-[10px] sm:text-xs text-stone-300 font-black uppercase tracking-wider block">
-                Principal Outstanding
-              </span>
-              <div className="text-xl sm:text-2xl font-black text-white mt-0.5 whitespace-normal break-words">
-                {formatCurrency(totalPrincipal)}
+            {/* Quick Stats & Borrower Master Data Card inside Profile (High Contrast) */}
+            <div className="bg-stone-900 rounded-3xl p-4 sm:p-6 border border-stone-700 text-white mt-6 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-stone-800">
+                <div className="flex items-center gap-2.5">
+                  <div className="w-8 h-8 rounded-xl bg-amber-400/20 text-amber-400 flex items-center justify-center font-black shrink-0">
+                    <IndianRupee className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <span className="text-[10px] font-black uppercase tracking-widest text-amber-400 block">
+                      Master Loan Record
+                    </span>
+                    <h3 className="text-sm sm:text-base font-black text-white">
+                      Borrower Master Data
+                    </h3>
+                  </div>
+                </div>
+
+                {activeLoans.length > 0 && (
+                  <Button
+                    type="button"
+                    onClick={() => setEditingLoan(activeLoans[0])}
+                    className="self-start sm:self-auto inline-flex items-center gap-2 bg-white hover:bg-stone-200 active:bg-stone-300 text-black font-black text-xs sm:text-sm px-4 py-2 rounded-xl shadow-sm transition-transform active:scale-95 cursor-pointer"
+                  >
+                    <Edit className="w-4 h-4 text-black" />
+                    <span>Edit Loan Details</span>
+                  </Button>
+                )}
               </div>
-            </div>
-            <div className="bg-stone-900 p-3.5 sm:p-4 rounded-2xl border border-stone-700">
-              <span className="text-[10px] sm:text-xs text-emerald-400 font-black uppercase tracking-wider block">
-                Interest Due
-              </span>
-              <div className="text-xl sm:text-2xl font-black text-emerald-400 mt-0.5 whitespace-normal break-words">
-                {formatCurrency(totalInterestDue)}
-              </div>
-            </div>
-            <div className="col-span-2 sm:col-span-1 bg-stone-900 p-3.5 sm:p-4 rounded-2xl border border-stone-700">
-              <span className="text-[10px] sm:text-xs text-amber-300 font-black uppercase tracking-wider block">
-                Total Outstanding
-              </span>
-              <div className="text-xl sm:text-2xl font-black text-amber-300 mt-0.5 whitespace-normal break-words">
-                {formatCurrency(totalOutstanding)}
+
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+                {/* 1. Principal Amount (Editable) */}
+                <div className="bg-black/60 p-3 sm:p-4 rounded-2xl border border-stone-800">
+                  <div className="flex items-center justify-between text-[10px] text-stone-400 font-black uppercase tracking-wider mb-1">
+                    <span>Principal Amount</span>
+                    <span className="text-[9px] text-blue-400 font-bold">Editable</span>
+                  </div>
+                  <div className="text-lg sm:text-2xl font-black text-white whitespace-normal break-words">
+                    {formatCurrency(totalPrincipal)}
+                  </div>
+                </div>
+
+                {/* 2. Rate of Interest (Editable) */}
+                <div className="bg-black/60 p-3 sm:p-4 rounded-2xl border border-stone-800">
+                  <div className="flex items-center justify-between text-[10px] text-stone-400 font-black uppercase tracking-wider mb-1">
+                    <span>Rate of Interest</span>
+                    <span className="text-[9px] text-amber-400 font-bold">Editable</span>
+                  </div>
+                  <div className="text-lg sm:text-2xl font-black text-amber-400 whitespace-normal break-words">
+                    {activeLoans.length > 0
+                      ? `${activeLoans.length === 1 ? activeLoans[0].interestRate : activeLoans.map((l) => l.interestRate).join(', ')}% per month`
+                      : 'None Active'}
+                  </div>
+                </div>
+
+                {/* 3. Calculated Interest (Automatic / Read-only) */}
+                <div className="bg-black/60 p-3 sm:p-4 rounded-2xl border border-stone-800">
+                  <div className="flex items-center justify-between text-[10px] text-stone-400 font-black uppercase tracking-wider mb-1">
+                    <span>Calculated Interest</span>
+                    <span className="text-[9px] text-emerald-400 font-bold">Automatic</span>
+                  </div>
+                  <div className="text-lg sm:text-2xl font-black text-emerald-400 whitespace-normal break-words">
+                    {formatCurrency(totalInterestDue)}
+                  </div>
+                </div>
+
+                {/* 4. Total Outstanding */}
+                <div className="col-span-2 lg:col-span-1 bg-black/60 p-3 sm:p-4 rounded-2xl border border-stone-800">
+                  <div className="flex items-center justify-between text-[10px] text-stone-400 font-black uppercase tracking-wider mb-1">
+                    <span>Outstanding Amount</span>
+                    <span className="text-[9px] text-stone-300 font-bold">Total</span>
+                  </div>
+                  <div className="text-lg sm:text-2xl font-black text-white whitespace-normal break-words">
+                    {formatCurrency(totalOutstanding)}
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
         {/* Action Bar: 2 Primary Everyday Actions (Receive Interest & Receive Principal) */}
         <div className="bg-white p-4 sm:p-6 border-b-2 border-stone-300 shadow-sm shrink-0">
@@ -429,30 +479,30 @@ export function CustomerDetail({ customer, onClose }: CustomerDetailProps) {
         </div>
 
         {/* Content Tabs */}
-        <div className="flex-1 min-h-0 overflow-hidden flex flex-col bg-white">
+        <div className="w-full bg-white flex flex-col pb-28 sm:pb-8">
           <Tabs
             value={activeTab}
             onValueChange={setActiveTab}
-            className="flex-1 min-h-0 flex flex-col"
+            className="w-full flex flex-col"
           >
-            <div className="px-5 sm:px-8 bg-white border-b-2 border-stone-200 shrink-0">
+            <div className="px-5 sm:px-8 bg-white border-b-2 border-stone-200 shrink-0 sticky top-0 z-10">
               <TabsList className="bg-transparent gap-8 h-13 p-0">
                 <TabsTrigger
                   value="overview"
-                  className="rounded-none border-b-4 border-transparent data-[state=active]:border-black data-[state=active]:bg-transparent px-1 text-stone-500 data-[state=active]:text-black font-black text-base sm:text-lg"
+                  className="rounded-none border-b-4 border-transparent data-[state=active]:border-black data-[state=active]:bg-transparent px-1 text-stone-500 data-[state=active]:text-black font-black text-base sm:text-lg cursor-pointer"
                 >
                   Active Loans ({activeLoans.length})
                 </TabsTrigger>
                 <TabsTrigger
                   value="history"
-                  className="rounded-none border-b-4 border-transparent data-[state=active]:border-black data-[state=active]:bg-transparent px-1 text-stone-500 data-[state=active]:text-black font-black text-base sm:text-lg"
+                  className="rounded-none border-b-4 border-transparent data-[state=active]:border-black data-[state=active]:bg-transparent px-1 text-stone-500 data-[state=active]:text-black font-black text-base sm:text-lg cursor-pointer"
                 >
                   Payment History ({transactions.length})
                 </TabsTrigger>
               </TabsList>
             </div>
 
-            <div className="flex-1 min-h-0 overflow-y-auto p-4 sm:p-8 bg-white overscroll-contain">
+            <div className="p-4 sm:p-8 bg-white">
               {/* TAB 1: ACTIVE LOANS */}
               <TabsContent value="overview" className="m-0 space-y-6">
                 <div className="flex justify-between items-center">
@@ -872,45 +922,62 @@ function SeniorLoanCard({
           </div>
 
           <div className="flex items-center gap-2">
-            <Badge className="bg-white text-black border-2 border-black px-3 py-1.5 rounded-xl font-black text-xs sm:text-sm">
-              {loan.interestRate}% PM ({formatCurrency(monthlyInt)}/month)
-            </Badge>
-
             <Button
-              variant="ghost"
+              variant="outline"
               size="sm"
               onClick={onEdit}
-              className="h-9 w-9 p-0 rounded-xl text-stone-600 hover:text-black"
+              className="h-10 px-3.5 rounded-xl border-2 border-black bg-white hover:bg-stone-100 font-black text-xs text-black gap-1.5 shadow-xs cursor-pointer"
             >
-              <Edit className="w-4 h-4" />
+              <Edit className="w-4 h-4 text-black" />
+              <span>Edit Loan Details</span>
             </Button>
             <Button
               variant="ghost"
               size="sm"
               onClick={onDelete}
-              className="h-9 w-9 p-0 rounded-xl text-stone-600 hover:text-red-600"
+              className="h-10 w-10 p-0 rounded-xl text-stone-500 hover:text-red-600 hover:bg-red-50 cursor-pointer"
+              title="Delete Loan"
             >
               <Trash2 className="w-4 h-4" />
             </Button>
           </div>
         </div>
 
-        {/* 2 Big Metric Boxes */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-          <div className="bg-white p-4 rounded-2xl border-2 border-emerald-400">
-            <span className="text-xs font-black uppercase text-emerald-800 tracking-wider block">
-              Accrued Interest Due
-            </span>
-            <div className="text-2xl sm:text-3xl font-black text-emerald-800 mt-0.5 whitespace-normal break-words">
-              {formatCurrency(liveInt)}
+        {/* 3 Core Term Cards: Principal, Rate of Interest, Calculated Interest */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+          <div className="bg-blue-50/70 p-4 rounded-2xl border-2 border-blue-200">
+            <div className="flex items-center justify-between text-[10px] font-black uppercase text-blue-900 tracking-wider">
+              <span>Principal Amount</span>
+              <span className="text-[9px] bg-blue-200 text-blue-900 px-1.5 py-0.5 rounded-md font-bold">Editable</span>
+            </div>
+            <div className="text-xl sm:text-2xl font-black text-blue-950 mt-1 whitespace-normal break-words">
+              {formatCurrency(loan.currentPrincipal)}
             </div>
           </div>
-          <div className="bg-white p-4 rounded-2xl border-2 border-stone-300">
-            <span className="text-xs font-black uppercase text-stone-700 tracking-wider block">
-              Loan Start Date
-            </span>
-            <div className="text-xl sm:text-2xl font-black text-black mt-0.5 whitespace-normal break-words">
-              {formatDate(startDate)}
+
+          <div className="bg-amber-50/70 p-4 rounded-2xl border-2 border-amber-200">
+            <div className="flex items-center justify-between text-[10px] font-black uppercase text-amber-900 tracking-wider">
+              <span>Rate of Interest</span>
+              <span className="text-[9px] bg-amber-200 text-amber-900 px-1.5 py-0.5 rounded-md font-bold">Editable</span>
+            </div>
+            <div className="text-xl sm:text-2xl font-black text-amber-950 mt-1 whitespace-normal break-words">
+              {loan.interestRate}% per month
+            </div>
+            <div className="text-[10px] text-amber-800 font-bold mt-0.5">
+              ({formatCurrency(monthlyInt)}/month)
+            </div>
+          </div>
+
+          <div className="bg-emerald-50/70 p-4 rounded-2xl border-2 border-emerald-200">
+            <div className="flex items-center justify-between text-[10px] font-black uppercase text-emerald-900 tracking-wider">
+              <span>Calculated Interest</span>
+              <span className="text-[9px] bg-emerald-200 text-emerald-900 px-1.5 py-0.5 rounded-md font-bold">Automatic</span>
+            </div>
+            <div className="text-xl sm:text-2xl font-black text-emerald-900 mt-1 whitespace-normal break-words">
+              {formatCurrency(liveInt)}
+            </div>
+            <div className="text-[10px] text-emerald-700 font-bold mt-0.5">
+              Accrued since start
             </div>
           </div>
         </div>

@@ -40,16 +40,16 @@ export function AddCustomerDialog({ children }: { children: React.ReactNode }) {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger render={children} />
-      <DialogContent className="sm:max-w-[450px] rounded-[2.5rem] p-0 overflow-hidden border-none shadow-2xl">
-        <div className="bg-stone-900 p-8 text-white">
+      <DialogContent className="fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[calc(100%-1.5rem)] sm:w-full sm:max-w-[460px] max-h-[92vh] flex flex-col p-0 overflow-y-auto overscroll-contain rounded-3xl sm:rounded-[2.5rem] border-none shadow-2xl bg-white z-50">
+        <div className="bg-stone-900 p-6 sm:p-8 text-white shrink-0">
           <DialogHeader>
-            <DialogTitle className="text-3xl font-black flex items-center gap-3">
-              <UserPlus className="w-8 h-8" />
+            <DialogTitle className="text-2xl sm:text-3xl font-black flex items-center gap-3">
+              <UserPlus className="w-7 h-7 text-amber-400" />
               New Customer
             </DialogTitle>
           </DialogHeader>
         </div>
-        <form onSubmit={handleSubmit} className="p-8 space-y-6 bg-white">
+        <form onSubmit={handleSubmit} className="p-6 sm:p-8 space-y-6 bg-white">
           <div className="space-y-3">
             <Label htmlFor="name" className="text-stone-600 font-black text-lg flex items-center gap-2">
               <User className="w-5 h-5" /> Full Name
